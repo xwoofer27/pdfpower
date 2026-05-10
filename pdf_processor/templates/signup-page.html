@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | PDFPower</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'signup-style.css' %}" >
+</head>
+<body>
+    <div class="container">
+        <!-- ========== HEADER (with dropdowns) ========== -->
+        <header>
+            <div class="header-container">
+                <div class="logo" id="homeLogo">
+                    <div class="logo-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="logo-text">PDFPower</div>
+                </div>
+                
+                <!-- Desktop Navigation with Dropdowns -->
+                <div class="desktop-nav">
+                    <nav>
+                        <ul>
+                            <li><a href="index.html">Home</a></li>
+                            <li><a href="split-pdf.html">Split</a></li>
+                            <li><a href="merge-pdf.html">Merge</a></li>
+                            <li class="dropdown">
+                                <span class="dropdown-trigger">
+                                    Convert <i class="fas fa-chevron-down"></i>
+                                </span>
+                                <div class="dropdown-menu">
+                                    <a href="images-to-pdf.html">Images to PDF</a>
+                                    <a href="docx-to-pdf.html">DOCX to PDF</a>
+                                </div>
+                            </li>
+                            <li class="dropdown">
+                                <span class="dropdown-trigger">
+                                    Tools <i class="fas fa-chevron-down"></i>
+                                </span>
+                                <div class="dropdown-menu">
+                                    <a href="compress-pdf.html">Compress</a>
+                                    <a href="lock-pdf.html">Lock PDF</a>
+                                    <a href="unlock-pdf.html">Unlock PDF</a>
+                                    <a href="extract-keyword.html">Extract by Keyword</a>
+                                </div>
+                            </li>
+                        </ul>
+                    </nav>
+                    {% if request.session.user_id %}
+                    <div class="user-menu-container">
+                        <a href="#" class="login-btn auth-btn">
+                            <i class="fas fa-user"></i>
+                            {{ request.session.user_first_name|default:"My Account" }}
+                            <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i>
+                        </a>
+                        <div class="user-dropdown-menu">
+                            <a href="#"><i class="fas fa-file-pdf"></i> Files Processed</a>
+                            <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="#" class="login-btn" id="desktopLoginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </a>
+                    {% endif %}
+                </div>
+                
+                <!-- Mobile Menu Toggle -->
+                <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Mobile Navigation Menu with Dropdowns -->
+        <div class="menu-overlay" id="menuOverlay"></div>
+        <div class="mobile-nav" id="mobileNav">
+            <button class="close-menu" id="closeMenu">
+                <i class="fas fa-times"></i>
+            </button>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="mobile-nav-link">Home</a></li>
+                    <li><a href="split-pdf.html" class="mobile-nav-link">Split</a></li>
+                    <li><a href="merge-pdf.html" class="mobile-nav-link">Merge</a></li>
+                    <!-- Convert dropdown -->
+                    <li>
+                        <div class="mobile-dropdown-trigger" data-target="convertMobile">
+                            Convert <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="mobile-dropdown" id="convertMobile">
+                            <a href="images-to-pdf.html">Images to PDF</a>
+                            <a href="docx-to-pdf.html">DOCX to PDF</a>
+                        </div>
+                    </li>
+                    <!-- Tools dropdown -->
+                    <li>
+                        <div class="mobile-dropdown-trigger" data-target="toolsMobile">
+                            Tools <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="mobile-dropdown" id="toolsMobile">
+                            <a href="compress-pdf.html">Compress</a>
+                            <a href="lock-pdf.html">Lock PDF</a>
+                            <a href="unlock-pdf.html">Unlock PDF</a>
+                            <a href="extract-keyword.html">Extract by Keyword</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+            {% if request.session.user_id %}
+            <div class="mobile-user-section">
+                <div class="mobile-user-name">
+                    <i class="fas fa-user-circle"></i> Hi, {{ request.session.user_first_name|default:"User" }}
+                </div>
+                <a href="#" class="mobile-user-link"><i class="fas fa-file-pdf"></i> Files Processed</a>
+                <a href="{% url 'logout' %}" class="mobile-logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+            {% else %}
+            <a href="#" class="mobile-login-btn" id="mobileLoginBtn">
+                <i class="fas fa-sign-in-alt"></i>
+                Login
+            </a>
+            {% endif %}
+        </div>
+        
+        <!-- ========== REGISTRATION FORM ========== -->
+        <main>
+            <div class="page-header">
+                <h1>Create an Account</h1>
+                <p>Join PDFPower to unlock advanced features, save your files, and manage all your PDF tools in one place.</p>
+            </div>
+       
+            <div class="register-card">
+                <form id="registerForm">
+                         {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="input-label"><i class="fas fa-user"></i> First Name</label>
+                            <input type="text" class="input-field" id="firstName" name="firstName" placeholder="John" autocomplete="given-name">
+                            <div class="error-message" id="firstNameError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="input-label"><i class="fas fa-user"></i> Last Name</label>
+                            <input type="text" class="input-field" id="lastName" name="lastName" placeholder="Doe" autocomplete="family-name">
+                            <div class="error-message" id="lastNameError"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="input-label"><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" class="input-field" id="email" name="email" placeholder="john@example.com" autocomplete="email">
+                        <div class="error-message" id="emailError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="input-label"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" class="input-field" id="password" name="password" placeholder="Create a password" autocomplete="new-password">
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                            <span class="strength-text" id="strengthText">Weak</span>
+                        </div>
+                        <div class="error-message" id="passwordError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="input-label"><i class="fas fa-redo-alt"></i> Re-enter Password</label>
+                        <input type="password" class="input-field" id="confirmPassword" placeholder="Confirm password" autocomplete="off">
+                        <div class="error-message" id="confirmError"></div>
+                    </div>
+                    
+                    <div class="terms">
+                        <input type="checkbox" id="termsCheckbox">
+                        <label for="termsCheckbox">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+                    </div>
+                    
+                    <button type="submit" class="register-btn" id="registerBtn">
+                        <i class="fas fa-user-plus"></i> Sign Up
+                    </button>
+                    
+                    <div class="login-link">
+                        Already have an account? <a href="login.html">Log in</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+        
+        <!-- ========== FOOTER ========== -->
+        <footer>
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+                <a href="#"><i class="fas fa-file-contract"></i> Terms of Service</a>
+                <a href="#"><i class="fas fa-question-circle"></i> Help Center</a>
+                <a href="#"><i class="fas fa-envelope"></i> Contact Us</a>
+            </div>
+            <p>&copy; 2023 PDFPower. All rights reserved. | Advanced PDF Processing Tools</p>
+        </footer>
+    </div>
+    
+    <script src=" {% static 'signup-JS.js' %}">
+
+    </script>
+</body>
+</html>

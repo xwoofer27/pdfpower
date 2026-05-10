@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOCX to PDF | PDFPower</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'docxtopdf-style.css' %}">
+    <style>
+    /* User Dropdown Glassmorphism */
+    .user-menu-container { position: relative; display: inline-block; margin-left: 20px; }
+    .user-dropdown-menu { position: absolute; top: 120%; right: 0; background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; min-width: 180px; padding: 10px 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s ease; z-index: 100; }
+    .user-menu-container:hover .user-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+    .user-dropdown-menu a { display: block; padding: 10px 20px; color: #f1f5f9; text-decoration: none; transition: background 0.2s; font-size: 14px; }
+    .user-dropdown-menu a:hover { background: rgba(59, 130, 246, 0.2); color: #22d3ee; }
+    .user-dropdown-menu a i { margin-right: 10px; width: 16px; text-align: center; }
+    
+    /* Mobile User Menu */
+    .mobile-user-section { padding: 15px 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 10px; }
+    .mobile-user-name { color: #22d3ee; font-weight: 600; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+    .mobile-user-link { display: flex; align-items: center; gap: 10px; color: #cbd5e1; text-decoration: none; padding: 10px 0; font-size: 16px; transition: color 0.3s; }
+    .mobile-user-link:hover { color: white; }
+    .mobile-logout-btn { margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 8px; color: #f87171; text-decoration: none; font-weight: 600; transition: all 0.3s; }
+    .mobile-logout-btn:hover { background: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+    
+    /* Authenticated Header Button Override */
+    .auth-btn { background: rgba(30, 41, 59, 0.8) !important; border: 1px solid rgba(59, 130, 246, 0.5) !important; }
+    .auth-btn:hover { background: rgba(59, 130, 246, 0.2) !important; }
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <!-- ========== HEADER (with dropdowns) ========== -->
+        <header>
+            <div class="header-container">
+                <div class="logo" id="homeLogo">
+                    <div class="logo-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="logo-text">PDFPower</div>
+                </div>
+                
+                <!-- Desktop Navigation with Dropdowns -->
+                <div class="desktop-nav">
+                    <nav>
+                        <ul>
+                            <li><a href="{% url 'index' %}">Home</a></li>
+                            <li><a  href="{% url 'split-page' %}">Split</a></li>
+                            <li><a href="{% url 'merge-page' %}">Merge</a></li>
+                            <li class="dropdown">
+                                <span class="dropdown-trigger">
+                                    Convert <i class="fas fa-chevron-down"></i>
+                                </span>
+                                <div class="dropdown-menu">
+                                    <a href="{% url 'imagetopdf' %}">Images to PDF</a>
+                                    <a href="{% url 'docxtopdf-page' %}" >DOCX to PDF</a>
+                                    <!-- Add more convert options later -->
+                                </div>
+                            </li>
+                            <li class="dropdown">
+                                <span class="dropdown-trigger">
+                                    Tools <i class="fas fa-chevron-down"></i>
+                                </span>
+                                <div class="dropdown-menu">
+                                    <a href="{% url 'compress-page' %}">Compress</a>
+                                    <a href="{% url 'lock-page' %}" >Lock PDF</a>
+                                    <a href="{% url 'unlock-page' %}">Unlock PDF</a>
+                                </div>
+                            </li>
+                        </ul>
+                    </nav>
+                        {% if request.session.user_id %}
+                        <div class="user-menu-container">
+                            <a href="#" class="login-btn auth-btn">
+                                <i class="fas fa-user"></i>
+                                {{ request.session.user_first_name|default:"My Account" }}
+                                <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i>
+                            </a>
+                            <div class="user-dropdown-menu">
+                                <a href="{% url 'filelist' %}"><i class="fas fa-file-pdf"></i> Files Processed</a>
+                                <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                            </div>
+                        </div>
+                        {% else %}
+                        <a href="#" class="login-btn" id="desktopLoginBtn">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Login
+                        </a>
+                        {% endif %}
+                </div>
+                
+                <!-- Mobile Menu Toggle -->
+                <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Mobile Navigation Menu with Dropdowns -->
+        <div class="menu-overlay" id="menuOverlay"></div>
+        <div class="mobile-nav" id="mobileNav">
+            <button class="close-menu" id="closeMenu">
+                <i class="fas fa-times"></i>
+            </button>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="mobile-nav-link">Home</a></li>
+                    <li><a href="split-pdf.html" class="mobile-nav-link">Split</a></li>
+                    <li><a href="merge-pdf.html" class="mobile-nav-link">Merge</a></li>
+                    <!-- Convert dropdown -->
+                    <li>
+                        <div class="mobile-dropdown-trigger" data-target="convertMobile">
+                            Convert <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="mobile-dropdown" id="convertMobile">
+                            <a href="images-to-pdf.html">Images to PDF</a>
+                            <a href="#" class="active">DOCX to PDF</a>
+                        </div>
+                    </li>
+                    <!-- Tools dropdown -->
+                    <li>
+                        <div class="mobile-dropdown-trigger" data-target="toolsMobile">
+                            Tools <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="mobile-dropdown" id="toolsMobile">
+                            <a href="compress-pdf.html">Compress</a>
+                            <a href="lock-pdf.html">Lock PDF</a>
+                            <a href="unlock-pdf.html">Unlock PDF</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+                {% if request.session.user_id %}
+                <div class="mobile-user-section">
+                    <div class="mobile-user-name">
+                        <i class="fas fa-user-circle"></i> Hi, {{ request.session.user_first_name|default:"User" }}
+                    </div>
+                    <a href="#" class="mobile-user-link"><i class="fas fa-file-pdf"></i> Files Processed</a>
+                    <a href="{% url 'logout' %}" class="mobile-logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+                {% else %}
+                <a href="#" class="mobile-login-btn" id="mobileLoginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login
+                </a>
+                {% endif %}
+        </div>
+        
+        <!-- ========== MAIN CONTENT ========== -->
+        <main>
+            <div class="tool-header">
+                <h1>DOCX to PDF</h1>
+                <p>Convert Microsoft Word documents to high-quality PDF files. Preserve formatting, fonts, and layout.</p>
+            </div>
+            {% csrf_token %}
+            <div class="convert-container">
+                <!-- LEFT COLUMN: File Upload -->
+                <div class="upload-section">
+                    <h2><i class="fas fa-cloud-upload-alt"></i> Upload DOCX</h2>
+                    
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <div class="upload-icon">
+                            <i class="fas fa-file-word"></i>
+                        </div>
+                        <div class="upload-text">
+                            <h3>Drag & Drop Your DOCX Here</h3>
+                            <p>or click to browse files</p>
+                            <button class="browse-btn" id="browseBtn">Browse DOCX</button>
+                        </div>
+                    </div>
+                    
+                    <input type="file" class="file-input" id="docxInput" accept=".docx,.doc">
+                    
+                    <div class="accepted-formats">
+                        <span class="format-badge"><i class="fas fa-file-word"></i> DOCX</span>
+                        <span class="format-badge"><i class="fas fa-file-word"></i> DOC</span>
+                    </div>
+                    
+                    <div class="file-info" id="fileInfo">
+                        <div class="file-header">
+                            <div class="file-name">
+                                <i class="fas fa-file-word"></i>
+                                <span id="fileName">document.docx</span>
+                            </div>
+                            <div class="file-size" id="fileSize">2.4 MB</div>
+                        </div>
+                        <div class="file-status">
+                            <span class="remove-file" id="removeFile">
+                                <i class="fas fa-times"></i> Remove
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="file-requirements">
+                        <p style="color: var(--text-secondary); font-size: 14px; margin-top: 20px;">
+                            <i class="fas fa-info-circle" style="color: var(--accent-cyan); margin-right: 8px;"></i>
+                            Max file size: 50MB • Supported: DOCX, DOC
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- RIGHT COLUMN: Conversion Options -->
+                <div class="options-section">
+                    <h2><i class="fas fa-cog"></i> Conversion Settings</h2>
+                    
+                    <!-- Format Options -->
+                    <div class="options-group">
+                        <div class="options-title">
+                            <i class="fas fa-file-pdf"></i>
+                            PDF Options
+                        </div>
+                        
+                        <div class="option-row">
+                            <div class="option-label">Page Size</div>
+                            <select class="option-select" id="pageSize">
+                                <option value="A4">A4 (210 x 297 mm)</option>
+                                <option value="Letter">Letter (8.5 x 11 in)</option>
+                                <option value="Legal">Legal (8.5 x 14 in)</option>
+                                <option value="A3">A3 (297 x 420 mm)</option>
+                                <option value="Auto" selected>Match Word page size</option>
+                            </select>
+                        </div>
+                        
+                        <div class="option-row">
+                            <div class="option-label">Orientation</div>
+                            <select class="option-select" id="orientation">
+                                <option value="portrait">Portrait</option>
+                                <option value="landscape">Landscape</option>
+                                <option value="auto" selected>Match Word orientation</option>
+                            </select>
+                        </div>
+                        
+                        <div class="option-row">
+                            <div class="option-label">Embed Fonts</div>
+                            <select class="option-select" id="embedFonts">
+                                <option value="yes" selected>Yes (recommended)</option>
+                                <option value="no">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Advanced Options -->
+                    <div class="options-group">
+                        <div class="options-title">
+                            <i class="fas fa-sliders-h"></i>
+                            Advanced
+                        </div>
+                        
+                        <div class="option-row">
+                            <div class="option-label">Image Quality</div>
+                            <select class="option-select" id="imageQuality">
+                                <option value="high">High (300 DPI)</option>
+                                <option value="medium" selected>Medium (150 DPI)</option>
+                                <option value="low">Low (72 DPI)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="option-row">
+                            <div class="option-label">Bookmarks</div>
+                            <select class="option-select" id="bookmarks">
+                                <option value="yes" selected>Convert headings to bookmarks</option>
+                                <option value="no">No bookmarks</option>
+                            </select>
+                        </div>
+                        
+                        <label class="checkbox-option" style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
+                            <input type="checkbox" id="preserveHyperlinks" checked style="appearance: none; width: 18px; height: 18px; background: rgba(30,41,59,0.7); border: 1px solid var(--glass-border); border-radius: 4px; cursor: pointer;">
+                            <span style="color: var(--text-primary);">Preserve hyperlinks</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Output Options -->
+                    <div class="options-group">
+                        <div class="options-title">
+                            <i class="fas fa-download"></i>
+                            Output
+                        </div>
+                        
+                        <div class="option-row">
+                            <div class="option-label">File Name</div>
+                            <input type="text" class="option-input" id="outputName" value="converted-document.pdf" placeholder="Enter file name">
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button class="action-btn convert-btn" id="convertBtn" disabled>
+                            <i class="fas fa-file-pdf"></i>
+                            Convert to PDF
+                        </button>
+                        <button class="action-btn reset-btn" id="resetBtn" type="button">
+                            <i class="fas fa-redo"></i>
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- ========== MODALS ========== -->
+        <!-- Processing Modal -->
+        <div class="processing-modal" id="processingModal">
+            <div class="processing-content">
+                <div class="processing-icon">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <h2 class="processing-title">Converting DOCX to PDF</h2>
+                <p class="processing-text">Please wait while we process your document. This may take a few moments.</p>
+                <div class="processing-progress">
+                    <div class="processing-bar" id="processingBar"></div>
+                </div>
+                <div class="processing-status" id="processingStatus">Initializing...</div>
+            </div>
+        </div>
+        
+        <!-- Results Modal -->
+        <div class="results-modal" id="resultsModal">
+            <div class="results-content">
+                <button class="close-results" id="closeResults">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="results-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2 class="results-title">Conversion Successful!</h2>
+                <p class="results-text">Your DOCX file has been converted to PDF. You can download it now.</p>
+                
+                <div class="results-info">
+                    <div class="result-item">
+                        <div class="result-label">Original File:</div>
+                        <div class="result-value" id="resultOriginalName">document.docx</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Output File:</div>
+                        <div class="result-value" id="resultFileName">converted-document.pdf</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">File Size:</div>
+                        <div class="result-value" id="resultFileSize">1.8 MB</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Pages:</div>
+                        <div class="result-value" id="resultPages">12</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Processing Time:</div>
+                        <div class="result-value" id="resultProcessingTime">2.3 seconds</div>
+                    </div>
+                </div>
+                
+                <div class="results-actions">
+                    <a href="#" class="download-btn" id="downloadBtn">
+                        <i class="fas fa-download"></i>
+                        Download PDF
+                    </a>
+                    <button class="new-convert-btn" id="newConvertBtn">
+                        <i class="fas fa-plus"></i>
+                        Convert Another
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== FOOTER ========== -->
+        <footer>
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+                <a href="#"><i class="fas fa-file-contract"></i> Terms of Service</a>
+                <a href="#"><i class="fas fa-question-circle"></i> Help Center</a>
+                <a href="#"><i class="fas fa-envelope"></i> Contact Us</a>
+            </div>
+            <p>&copy; 2023 PDFPower. All rights reserved. | Advanced PDF Processing Tools</p>
+        </footer>
+    </div>
+    
+    <script src="{% static 'docxtopdf-JS.js' %}">
+
+    </script>
+</body>
+</html>

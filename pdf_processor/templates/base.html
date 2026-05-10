@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DOCX to PDF | PDFPower{% {% endblock %}%}</title>
+    <title>{% block title %}PDFPower{% endblock %} | PDFPower</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'homepagestyle.css' %}"> <!-- Base styles -->
+    {% block extra_css %}
+    <link rel="stylesheet" href="{% static 'docxtopdf-style.css' %}">
+    {% endblock %}
+    <style>
+    /* User Dropdown Glassmorphism */
+    .user-menu-container { position: relative; display: inline-block; margin-left: 20px; }
+    .user-dropdown-menu { position: absolute; top: 120%; right: 0; background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; min-width: 180px; padding: 10px 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s ease; z-index: 100; }
+    .user-menu-container:hover .user-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+    .user-dropdown-menu a { display: block; padding: 10px 20px; color: #f1f5f9; text-decoration: none; transition: background 0.2s; font-size: 14px; }
+    .user-dropdown-menu a:hover { background: rgba(59, 130, 246, 0.2); color: #22d3ee; }
+    .user-dropdown-menu a i { margin-right: 10px; width: 16px; text-align: center; }
+    
+    /* Mobile User Menu */
+    .mobile-user-section { padding: 15px 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 10px; }
+    .mobile-user-name { color: #22d3ee; font-weight: 600; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+    .mobile-user-link { display: flex; align-items: center; gap: 10px; color: #cbd5e1; text-decoration: none; padding: 10px 0; font-size: 16px; transition: color 0.3s; }
+    .mobile-user-link:hover { color: white; }
+    .mobile-logout-btn { margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 8px; color: #f87171; text-decoration: none; font-weight: 600; transition: all 0.3s; }
+    .mobile-logout-btn:hover { background: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+    
+    /* Authenticated Header Button Override */
+    .auth-btn { background: rgba(30, 41, 59, 0.8) !important; border: 1px solid rgba(59, 130, 246, 0.5) !important; }
+    .auth-btn:hover { background: rgba(59, 130, 246, 0.2) !important; }
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <!-- ========== HEADER (with dropdowns) ========== -->
+        <header>
+            <div class="header-container">
+                <div class="logo" id="homeLogo">
+                <a href="{% url 'index' %}" class="logo" id="homeLogo">
+                    <div class="logo-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="logo-text">PDFPower</div>
+                </div>
+                </a>
+                
+                <!-- Desktop Navigation with Dropdowns -->
+                <div class="desktop-nav">
+                    <nav>
+                        <ul>
+                            <li><a href="index.html">Home</a></li>
+                            <li><a href="split-pdf.html">Split</a></li>
+                            <li><a href="merge-pdf.html">Merge</a></li>
+                            <li><a href="{% url 'index' %}" class="{% if active_page == 'index' %}active{% endif %}">Home</a></li>
+                            <li><a href="{% url 'split-page' %}" class="{% if active_page == 'split' %}active{% endif %}">Split</a></li>
+                            <li><a href="{% url 'merge-page' %}" class="{% if active_page == 'merge' %}active{% endif %}">Merge</a></li>
+                            <li class="dropdown">
+                                <span class="dropdown-trigger">
+                                    Convert <i class="fas fa-chevron-down"></i>
+                                </span>
+                                <div class="dropdown-menu">
+                                    <a href="images-to-pdf.html">Images to PDF</a>
+                                    <a href="#" class="active">DOCX to PDF</a>
+                                    <a href="{% url 'imagetopdf' %}" class="{% if active_page == 'imagetopdf' %}active{% endif %}">Images to PDF</a>
+                                    <a href="{% url 'docxtopdf-page' %}" class="{% if active_page == 'docxtopdf' %}active{% endif %}">DOCX to PDF</a>
+                                    <!-- Add more convert options later -->
+                                </div>
+                            </li>
+                            <li class="dropdown">
+                                <span class="dropdown-trigger">
+                                    Tools <i class="fas fa-chevron-down"></i>
+                                </span>
+                                <div class="dropdown-menu">
+                                    <a href="compress-pdf.html">Compress</a>
+                                    <a href="lock-pdf.html">Lock PDF</a>
+                                    <a href="unlock-pdf.html">Unlock PDF</a>
+                                    <a href="{% url 'compress-page' %}" class="{% if active_page == 'compress' %}active{% endif %}">Compress</a>
+                                    <a href="{% url 'lock-page' %}" class="{% if active_page == 'lock' %}active{% endif %}">Lock PDF</a>
+                                    <a href="{% url 'unlock-page' %}" class="{% if active_page == 'unlock' %}active{% endif %}">Unlock PDF</a>
+                                    <a href="{% url 'keyword-page' %}" class="{% if active_page == 'keyword' %}active{% endif %}">Extract by Keyword</a>
+                                </div>
+                            </li>
+                        </ul>
+                    </nav>
+                        {% if request.session.user_id %}
+                        <div class="user-menu-container">
+                            <a href="#" class="login-btn auth-btn">
+                                <i class="fas fa-user"></i>
+                                {{ request.session.user_first_name|default:"My Account" }}
+                                <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i>
+                            </a>
+                            <div class="user-dropdown-menu">
+                                <a href="#"><i class="fas fa-file-pdf"></i> Files Processed</a>
+                                <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                            </div>
+                        </div>
+                        {% else %}
+                        <a href="#" class="login-btn" id="desktopLoginBtn">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Login
+                        </a>
+                        {% endif %}
+                </div>
+                
+                <!-- Mobile Menu Toggle -->
+                <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Mobile Navigation Menu with Dropdowns -->
+        <div class="menu-overlay" id="menuOverlay"></div>
+        <div class="mobile-nav" id="mobileNav">
+            <button class="close-menu" id="closeMenu">
+                <i class="fas fa-times"></i>
+            </button>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="mobile-nav-link">Home</a></li>
+                    <li><a href="split-pdf.html" class="mobile-nav-link">Split</a></li>
+                    <li><a href="merge-pdf.html" class="mobile-nav-link">Merge</a></li>
+                    <li><a href="{% url 'index' %}" class="mobile-nav-link {% if active_page == 'index' %}active{% endif %}">Home</a></li>
+                    <li><a href="{% url 'split-page' %}" class="mobile-nav-link {% if active_page == 'split' %}active{% endif %}">Split</a></li>
+                    <li><a href="{% url 'merge-page' %}" class="mobile-nav-link {% if active_page == 'merge' %}active{% endif %}">Merge</a></li>
+                    <!-- Convert dropdown -->
+                    <li>
+                        <div class="mobile-dropdown-trigger" data-target="convertMobile">
+                            Convert <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="mobile-dropdown" id="convertMobile">
+                            <a href="images-to-pdf.html">Images to PDF</a>
+                            <a href="#" class="active">DOCX to PDF</a>
+                            <a href="{% url 'imagetopdf' %}" class="{% if active_page == 'imagetopdf' %}active{% endif %}">Images to PDF</a>
+                            <a href="{% url 'docxtopdf-page' %}" class="{% if active_page == 'docxtopdf' %}active{% endif %}">DOCX to PDF</a>
+                        </div>
+                    </li>
+                    <!-- Tools dropdown -->
+                    <li>
+                        <div class="mobile-dropdown-trigger" data-target="toolsMobile">
+                            Tools <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="mobile-dropdown" id="toolsMobile">
+                            <a href="compress-pdf.html">Compress</a>
+                            <a href="lock-pdf.html">Lock PDF</a>
+                            <a href="unlock-pdf.html">Unlock PDF</a>
+                            <a href="{% url 'compress-page' %}" class="{% if active_page == 'compress' %}active{% endif %}">Compress</a>
+                            <a href="{% url 'lock-page' %}" class="{% if active_page == 'lock' %}active{% endif %}">Lock PDF</a>
+                            <a href="{% url 'unlock-page' %}" class="{% if active_page == 'unlock' %}active{% endif %}">Unlock PDF</a>
+                            <a href="{% url 'keyword-page' %}" class="{% if active_page == 'keyword' %}active{% endif %}">Extract by Keyword</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+                {% if request.session.user_id %}
+                <div class="mobile-user-section">
+                    <div class="mobile-user-name">
+                        <i class="fas fa-user-circle"></i> Hi, {{ request.session.user_first_name|default:"User" }}
+                    </div>
+                    <a href="#" class="mobile-user-link"><i class="fas fa-file-pdf"></i> Files Processed</a>
+                    <a href="{% url 'logout' %}" class="mobile-logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+                {% else %}
+                <a href="#" class="mobile-login-btn" id="mobileLoginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login
+                </a>
+                {% endif %}
+        </div>
+
+        <main>
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        <footer>
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+                <a href="#"><i class="fas fa-file-contract"></i> Terms of Service</a>
+                <a href="#"><i class="fas fa-question-circle"></i> Help Center</a>
+                <a href="#"><i class="fas fa-envelope"></i> Contact Us</a>
+            </div>
+            <p>&copy; 2023 PDFPower. All rights reserved. | Advanced PDF Processing Tools</p>
+        </footer>
+    </div>
+
+    {% block modals %}{% endblock %}
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

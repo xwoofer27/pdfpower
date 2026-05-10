@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>PDF Flow | Full Activity Monitoring</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="{% static "admin/dashboard-style.css" %}">
+</head>
+<body>
+    <aside class="sidebar">
+        <div>
+            <div class="logo-area">
+                <i class="fas fa-file-pdf"></i>
+                <h2>PDF<span style="color:#B9FBC0;">Flow</span></h2>
+            </div>
+            <div class="nav-menu">
+                <div class="nav-item active" data-view="dashboard"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></div>
+                <div class="nav-item" data-view="users"><i class="fas fa-users"></i><span>Users</span></div>
+                <div class="nav-item" data-view="status"><i class="fas fa-chart-pie"></i><span>Status</span></div>
+                <div class="nav-item" data-view="activity"><i class="fas fa-history"></i><span>Activity Log</span></div>
+            </div>
+        </div>
+        <div class="user-profile">
+        <!--    <div class="user-avatar-side" id="userAvatar">AM</div>
+            <div class="user-info">
+               <div class="user-name" id="userName">Alex Morgan</div>
+                <div class="user-email" id="userEmail">alex@pdfnexus.com</div> -->
+            </div>
+            <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="glass-header">
+            <div class="title-section">
+                <h1 id="viewTitle">Dashboard Overview</h1>
+                <p id="viewSubtitle">Monitor core PDF operations</p>
+            </div>
+            <div class="date-badge"><i class="fas fa-calendar-alt"></i> <span id="currentDate"></span></div>
+        </div>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboardView" class="view active-view">
+            <div class="stats-grid" id="overviewStats"></div>
+            <div class="glass-card" style="margin-bottom: 1.5rem;">
+                <div class="card-icon"><i class="fas fa-cogs"></i></div>
+                <div class="card-title">Features Implemented</div>
+                <div id="featuresList" style="margin-top: 0.8rem;"></div>
+            </div>
+            <div class="chart-wrapper">
+                <div class="section-header"><i class="fas fa-chart-line"></i><h3>📊 Files Processed Per Day (Last 7 Days)</h3></div>
+                <canvas id="dailyChart" width="400" height="200" style="max-height: 250px;"></canvas>
+            </div>
+        </div>
+
+        <!-- USERS VIEW -->
+        <div id="usersView" class="view">
+            <div class="glass-card" style="padding: 0; overflow-x: auto;">
+                <table class="data-table" id="usersTable">
+                    <thead><tr><th>User</th><th>Email</th><th>Type</th><th>Files Processed</th><th>Last Active</th><th>Top Feature</th></tr></thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- STATUS VIEW (feature usage) -->
+        <div id="statusView" class="view">
+            <div class="glass-card" style="margin-bottom: 1rem;">
+                <div class="card-icon"><i class="fas fa-chart-simple"></i></div>
+                <div class="card-title">Feature Usage Today & All-Time Totals</div>
+                <div id="featureStatusGrid" class="features-grid"></div>
+            </div>
+            <div class="chart-wrapper">
+                <div class="section-header"><i class="fas fa-chart-bar"></i><h3>📈 Feature Distribution (Today)</h3></div>
+                <canvas id="featureChart" width="400" height="200" style="max-height: 260px;"></canvas>
+            </div>
+        </div>
+
+        <!-- ACTIVITY LOG VIEW - detailed operations -->
+        <div id="activityView" class="view">
+            <div class="glass-card" style="padding: 0; overflow-x: auto;">
+                <table class="data-table" id="operationsTable">
+                    <thead>
+                        <tr>
+                            <th>User</th><th>User Type</th><th>Feature</th><th>Status</th><th>File</th><th>Size (KB)</th><th>Timestamp</th><th>Metadata</th>
+                        </tr>
+                    </thead>
+                    <tbody id="operationsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <footer><i class="fas fa-cloud-moon"></i> Frost analytics • real-time monitoring</footer>
+    </main>
+
+    <script src="{% static "admin/dashboard-JS.js" %}">
+
+    </script>
+</body>
+</html>

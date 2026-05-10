@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDFPower | Advanced PDF Processing Tools</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{% static 'homepagestyle.css' %}" rel="stylesheet" >
+    <link href="{% static 'docxtopdf-style.css' %}" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <style>
+        /* User Dropdown Glassmorphism */
+        .user-menu-container { position: relative; display: inline-block; margin-left: 20px; }
+        .user-dropdown-menu { position: absolute; top: 120%; right: 0; background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; min-width: 180px; padding: 10px 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s ease; z-index: 100; }
+        .user-menu-container:hover .user-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+        .user-dropdown-menu a { display: block; padding: 10px 20px; color: #f1f5f9; text-decoration: none; transition: background 0.2s; font-size: 14px; }
+        .user-dropdown-menu a:hover { background: rgba(59, 130, 246, 0.2); color: #22d3ee; }
+        .user-dropdown-menu a i { margin-right: 10px; width: 16px; text-align: center; }
+        
+        /* Mobile User Menu */
+        .mobile-user-section { padding: 15px 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 10px; }
+        .mobile-user-name { color: #22d3ee; font-weight: 600; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .mobile-user-link { display: flex; align-items: center; gap: 10px; color: #cbd5e1; text-decoration: none; padding: 10px 0; font-size: 16px; transition: color 0.3s; }
+        .mobile-user-link:hover { color: white; }
+        .mobile-logout-btn { margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 8px; color: #f87171; text-decoration: none; font-weight: 600; transition: all 0.3s; }
+        .mobile-logout-btn:hover { background: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+        
+        /* Authenticated Header Button Override */
+        .auth-btn { background: rgba(30, 41, 59, 0.8) !important; border: 1px solid rgba(59, 130, 246, 0.5) !important; }
+        .auth-btn:hover { background: rgba(59, 130, 246, 0.2) !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Responsive Navigation -->
+        <header>
+            <div class="header-container">
+                <div class="logo" id="homeLogo">
+                    <div class="logo-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="logo-text">PDFPower</div>
+                </div>
+                
+                <!-- Desktop Navigation with Dropdowns -->
+                <div class="desktop-nav">
+                    <nav>
+                        <ul>
+                            <li><a href="{% url 'index' %}">Home</a></li>
+                            <li><a  href="{% url 'split-page' %}">Split</a></li>
+                            <li><a href="{% url 'merge-page' %}">Merge</a></li>
+                            <li class="dropdown">
+                                <span class="dropdown-trigger">
+                                    Convert <i class="fas fa-chevron-down"></i>
+                                </span>
+                                <div class="dropdown-menu">
+                                    <a href="{% url 'imagetopdf' %}">Images to PDF</a>
+                                    <a href="{% url 'docxtopdf-page' %}" >DOCX to PDF</a>
+                                    <!-- Add more convert options later -->
+                                </div>
+                            </li>
+                            <li class="dropdown">
+                                <span class="dropdown-trigger">
+                                    Tools <i class="fas fa-chevron-down"></i>
+                                </span>
+                                <div class="dropdown-menu">
+                                    <a href="{% url 'compress-page' %}">Compress</a>
+                                    <a href="{% url 'lock-page' %}" >Lock PDF</a>
+                                    <a href="{% url 'unlock-page' %}">Unlock PDF</a>
+                                </div>
+                            </li>
+                        </ul>
+                    </nav>
+                        {% if request.session.user_id %}
+                        <div class="user-menu-container">
+                            <a href="#" class="login-btn auth-btn">
+                                <i class="fas fa-user"></i>
+                                {{ request.session.user_first_name|default:"My Account" }}
+                                <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i>
+                            </a>
+                            <div class="user-dropdown-menu">
+                                <a href="{% url 'filelist' %}"><i class="fas fa-file-pdf"></i> Files Processed</a>
+                                <a href="{% url 'edituser' %}"><i class="fa-solid fa-user"></i> Edit user details</a>
+                                <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                            </div>
+                        </div>
+                        {% else %}
+                        <a href="#" class="login-btn" id="desktopLoginBtn">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Login
+                        </a>
+                        {% endif %}
+                </div>
+                
+                <!-- Mobile Menu Toggle -->
+                <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Mobile Navigation Menu with Dropdowns -->
+        <div class="menu-overlay" id="menuOverlay"></div>
+        <div class="mobile-nav" id="mobileNav">
+            <button class="close-menu" id="closeMenu">
+                <i class="fas fa-times"></i>
+            </button>
+            <nav>
+             <ul>
+                    <li><a href="index.html" class="mobile-nav-link">Home</a></li>
+                    <li><a href="split-pdf.html" class="mobile-nav-link">Split</a></li>
+                    <li><a href="merge-pdf.html" class="mobile-nav-link">Merge</a></li>
+                    <!-- Convert dropdown -->
+                    <li>
+                        <div class="mobile-dropdown-trigger" data-target="convertMobile">
+                            Convert <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="mobile-dropdown" id="convertMobile">
+                            <a href="images-to-pdf.html">Images to PDF</a>
+                            <a href="#" class="active">DOCX to PDF</a>
+                        </div>
+                    </li>
+                    <!-- Tools dropdown -->
+                    <li>
+                        <div class="mobile-dropdown-trigger" data-target="toolsMobile">
+                            Tools <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="mobile-dropdown" id="toolsMobile">
+                            <a href="compress-pdf.html">Compress</a>
+                            <a href="lock-pdf.html">Lock PDF</a>
+                            <a href="unlock-pdf.html">Unlock PDF</a>
+                        </div>
+                    </li>
+                </ul>            </nav>
+                {% if request.session.user_id %}
+                <div class="mobile-user-section">
+                    <div class="mobile-user-name">
+                        <i class="fas fa-user-circle"></i> Hi, {{ request.session.user_first_name|default:"User" }}
+                    </div>
+                    <a href="#" class="mobile-user-link"><i class="fas fa-file-pdf"></i> Files Processed</a>
+                    <a href="{% url 'logout' %}" class="mobile-logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+                {% else %}
+                <a href="#" class="mobile-login-btn" id="mobileLoginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login
+                </a>
+                {% endif %}
+        </div>
+        
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <div class="tagline">
+                    <i class="fas fa-bolt"></i>
+                    Powerful PDF Processing
+                </div>
+                <h1>All Your PDF Tools in One Place</h1>
+                <p class="hero-subtitle">PDFPower gives you complete control over your documents. Split, merge, convert, and secure PDFs with our powerful, intuitive tools designed for professionals.</p>
+                
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">50K+</div>
+                        <div class="stat-label">PDFs Processed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">99.9%</div>
+                        <div class="stat-label">Uptime</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">256-bit</div>
+                        <div class="stat-label">Security</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="pdf-visual">
+                    <i class="fas fa-file-pdf pdf-icon"></i>
+                    <div class="floating-elements">
+                        <div class="floating-element fe1" data-tool="split">
+                            <i class="fas fa-cut"></i>
+                        </div>
+                        <div class="floating-element fe2" data-tool="merge">
+                            <i class="fas fa-object-group"></i>
+                        </div>
+                        <div class="floating-element fe3" data-tool="convert">
+                            <i class="fas fa-sync-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Tools Grid Section -->
+        <section class="tools-section">
+            <h2 class="section-title">Powerful PDF Tools</h2>
+            <div class="tools-grid">
+                <a href="{% url 'split-page' %}" class="tool-card" data-tool="split">
+                    <div class="tool-icon">
+                        <i class="fas fa-cut"></i>
+                    </div>
+                    <h3>Split PDF</h3>
+                    <p>Divide large PDF files into smaller documents by page ranges or extract specific pages with precision.</p>
+                    <div class="tool-action">
+                        <span>Split Now</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="{% url 'merge-page' %}" class="tool-card" data-tool="merge">
+                    <div class="tool-icon">
+                        <i class="fas fa-object-group"></i>
+                    </div>
+                    <h3>Merge PDFs</h3>
+                    <p>Combine multiple PDF files into a single document. Reorder pages and optimize file size for sharing.</p>
+                    <div class="tool-action">
+                        <span>Merge Now</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="{% url 'imagetopdf' %}" class="tool-card" data-tool="image-to-pdf">
+                    <div class="tool-icon">
+                        <i class="fas fa-file-image"></i>
+                    </div>
+                    <h3>Images to PDF</h3>
+                    <p>Convert JPEG, PNG, BMP, and other image formats to high-quality PDF documents with adjustable settings.</p>
+                    <div class="tool-action">
+                        <span>Convert Now</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="{% url "docxtopdf-page" %}" class="tool-card" data-tool="docx-to-pdf">
+                    <div class="tool-icon">
+                        <i class="fas fa-file-word"></i>
+                    </div>
+                    <h3>DOCX to PDF</h3>
+                    <p>Transform Word documents into perfectly formatted PDF files while preserving layouts and styles.</p>
+                    <div class="tool-action">
+                        <span>Convert Now</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="{% url 'compress-page' %}" class="tool-card" data-tool="compress">
+                    <div class="tool-icon">
+                        <i class="fas fa-compress-arrows-alt"></i>
+                    </div>
+                    <h3>Compress PDFs</h3>
+                    <p>Reduce PDF file sizes without significant quality loss. Perfect for sharing and storage optimization.</p>
+                    <div class="tool-action">
+                        <span>Compress Now</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="{% url 'lock-page' %}" class="tool-card" data-tool="secure">
+                    <div class="tool-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3>Secure PDFs</h3>
+                    <p>Add password protection, watermarks, and permissions to keep your sensitive documents safe.</p>
+                    <div class="tool-action">
+                        <span>Secure Now</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="{% url "unlock-page" %}" class="tool-card" data-tool="unsecure">
+                    <div class="tool-icon">
+                        <i class="fas fa-unlock"></i>
+                    </div>
+                    <h3>Unlock PDFs</h3>
+                    <p>Remove password protection and permissions to unlock sensitive documents.</p>
+                    <div class="tool-action">
+                        <span>Unlock Now</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="{% url "keyword-page" %}" class="tool-card" data-tool="keyword">
+                    <div class="tool-icon">
+                        <i class="fa-solid fa-pen"></i>
+                    </div>
+                    <h3>Extract Pages By Keyword</h3>
+                    <p>Extract pages from PDFs using specific keywords.</p>
+                    <div class="tool-action">
+                        <span>Extarct Now</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <!-- Coming Soon Tools (You can add more as you progress) -->
+                <a href="{% url "pptxtopdf-page" %}" class="tool-card">
+                    {% comment %} <div class="coming-soon">Coming Soon</div> {% endcomment %}
+                    <div class="tool-icon">
+                        <i class="fas fa-file-powerpoint"></i>
+                    </div>
+                    <h3>PPT to PDF</h3>
+                    <p>Convert PowerPoint presentations to PDF format while preserving animations and layouts.</p>
+                    <div class="tool-action">
+                        <span>Convert Now</span>
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </a>
+                
+                <a href="#" class="tool-card">
+                    <div class="coming-soon">Coming Soon</div>
+                    <div class="tool-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h3>Edit PDF</h3>
+                    <p>Edit text, images, and pages in your PDF documents with our intuitive online editor.</p>
+                    <div class="tool-action">
+                        <span>Coming Soon</span>
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </a>
+                
+                <a href="#" class="tool-card">
+                    <div class="coming-soon">Coming Soon</div>
+                    <div class="tool-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <h3>PDF to Word</h3>
+                    <p>Convert PDF files to editable Word documents while maintaining formatting and layout.</p>
+                    <div class="tool-action">
+                        <span>Coming Soon</span>
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </a>
+            </div>
+        </section>
+        
+        <!-- Stats Section -->
+        <section class="stats">
+            <div class="stats-content">
+                <div class="stat-item-large">
+                    <h2>50K+</h2>
+                    <p>PDFs Processed Daily</p>
+                </div>
+                <div class="stat-item-large">
+                    <h2>99.9%</h2>
+                    <p>Uptime Reliability</p>
+                </div>
+                <div class="stat-item-large">
+                    <h2>256-bit</h2>
+                    <p>Bank-Level Security</p>
+                </div>
+                <div class="stat-item-large">
+                    <h2>0</h2>
+                    <p>Files Stored on Our Servers</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <h2>Start Managing Your PDFs Today</h2>
+            <p>Join thousands of users who trust PDFPower for their document handling needs. No installation required - all tools work directly in your browser with our sleek dark interface.</p>
+            <a href="{% url 'split-page' %}" class="login-btn" style="display: inline-flex; background: var(--gradient); border: none;">
+                <i class="fas fa-magic"></i>
+                Try Split PDF Free
+            </a>
+        </section>
+        
+        <!-- Footer -->
+        <footer>
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+                <a href="#"><i class="fas fa-file-contract"></i> Terms of Service</a>
+                <a href="#"><i class="fas fa-question-circle"></i> Help Center</a>
+                <a href="#"><i class="fas fa-envelope"></i> Contact Us</a>
+            </div>
+            <p>&copy; 2023 PDFPower. All rights reserved. | Advanced PDF Processing Tools</p>
+        </footer>
+    </div>
+
+    <script src="{% static 'homepageJS.js' %}">
+    </script>
+</body>
+</html>
